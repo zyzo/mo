@@ -1,0 +1,12 @@
+services:
+  assistant:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      WORKSPACE_DIR: /app/workspace
+      NOTES_DIR: /app/data/vault
+    volumes:
+      - ./data:/app/data
+      - ./workspace:/app/workspace

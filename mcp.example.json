@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "mail-and-calendar": {
+      "command": "npx",
+      "args": ["-y", "REPLACE-WITH-YOUR-MCP-SERVER-PACKAGE"],
+      "env": { "EXAMPLE_TOKEN": "${EXAMPLE_TOKEN}" }
+    },
+    "a-remote-server": {
+      "type": "http",
+      "url": "https://REPLACE-WITH-YOUR-SERVER/mcp",
+      "headers": { "Authorization": "Bearer ${EXAMPLE_TOKEN}" }
+    }
+  },
+  "approval": {
+    "allow": [],
+    "require": []
+  },
+  "watch": [
+    {
+      "name": "inbox",
+      "tool": "REPLACE-WITH-THE-SERVERS-SEARCH-TOOL",
+      "args": { "query": "in:inbox newer_than:1d" },
+      "every": 300,
+      "prompt": "New mail arrived in the inbox. Triage it using the inbox-triage skill."
+    },
+    {
+      "name": "upcoming-events",
+      "tool": "REPLACE-WITH-THE-SERVERS-LIST-EVENTS-TOOL",
+      "args": { "start": "{now}", "end": "{now+15m}" },
+      "every": 300,
+      "prompt": "An event is starting soon. Send the user a one-line reminder with its time, title and place."
+    }
+  ]
+}
