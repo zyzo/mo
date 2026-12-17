@@ -1,14 +1,22 @@
 {
   "mcpServers": {
-    "mail-and-calendar": {
-      "command": "npx",
-      "args": ["-y", "REPLACE-WITH-YOUR-MCP-SERVER-PACKAGE"],
-      "env": { "EXAMPLE_TOKEN": "${EXAMPLE_TOKEN}" }
-    },
-    "a-remote-server": {
+    "gmail": {
       "type": "http",
-      "url": "https://REPLACE-WITH-YOUR-SERVER/mcp",
-      "headers": { "Authorization": "Bearer ${EXAMPLE_TOKEN}" }
+      "url": "https://gmailmcp.googleapis.com/mcp/v1",
+      "oauth": {
+        "client_id": "${GOOGLE_OAUTH_CLIENT_ID}",
+        "client_secret": "${GOOGLE_OAUTH_CLIENT_SECRET}",
+        "refresh_token": "${GOOGLE_OAUTH_REFRESH_TOKEN}"
+      }
+    },
+    "calendar": {
+      "type": "http",
+      "url": "https://calendarmcp.googleapis.com/mcp/v1",
+      "oauth": {
+        "client_id": "${GOOGLE_OAUTH_CLIENT_ID}",
+        "client_secret": "${GOOGLE_OAUTH_CLIENT_SECRET}",
+        "refresh_token": "${GOOGLE_OAUTH_REFRESH_TOKEN}"
+      }
     }
   },
   "approval": {
@@ -18,17 +26,10 @@
   "watch": [
     {
       "name": "inbox",
-      "tool": "REPLACE-WITH-THE-SERVERS-SEARCH-TOOL",
-      "args": { "query": "in:inbox newer_than:1d" },
+      "tool": "search_threads",
+      "args": { "query": "in:inbox newer_than:1d", "view": "THREAD_VIEW_IDS_ONLY", "pageSize": 50 },
       "every": 300,
-      "prompt": "New mail arrived in the inbox. Triage it using the inbox-triage skill."
-    },
-    {
-      "name": "upcoming-events",
-      "tool": "REPLACE-WITH-THE-SERVERS-LIST-EVENTS-TOOL",
-      "args": { "start": "{now}", "end": "{now+15m}" },
-      "every": 300,
-      "prompt": "An event is starting soon. Send the user a one-line reminder with its time, title and place."
+      "prompt": "New mail threads arrived in the inbox (ids below). Read them with get_thread and triage them using the inbox-triage skill."
     }
   ]
 }
