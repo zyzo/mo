@@ -1,19 +1,15 @@
-"""Entry point: `assistant run` (always-on), `assistant chat` (local), `assistant tools` (list MCP tools),
-`assistant google-login` (one-time Google sign-in for the Gmail and Calendar MCP servers)."""
+"""Entry point: `assistant run` (always-on), `assistant chat` (local), `assistant tools` (list MCP tools)."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
 import logging
-import os
 import signal
 from contextlib import asynccontextmanager
 from datetime import datetime
-from pathlib import Path
 from typing import Any, AsyncIterator
 
-from dotenv import load_dotenv
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
@@ -190,44 +186,12 @@ async def list_tools(settings: Settings) -> None:
         print(f"watch  {watch.name}: {watch.tool} every {watch.every}s  [{state}]")
 
 
-def google_sign_in(env_file: Path = Path(".env")) -> None:
-    """Get a Google refresh token once and save it to .env for the Gmail and Calendar MCP servers."""
-    from .oauth import OAuthError, google_login
-
-    client_id = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "").strip()
-    client_secret = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
-    if not client_id or not client_secret:
-        raise SystemExit("Set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in .env first.")
-    try:
-        token = google_login(client_id, client_secret)
-    except OAuthError as exc:
-        raise SystemExit(str(exc)) from exc
-    set_env_value(env_file, "GOOGLE_OAUTH_REFRESH_TOKEN", token)
-    print(f"Saved GOOGLE_OAUTH_REFRESH_TOKEN to {env_file}. Restart the assistant to use it.")
-
-
-def set_env_value(env_file: Path, name: str, value: str) -> None:
-    lines = env_file.read_text().splitlines() if env_file.exists() else []
-    entry = f"{name}={value}"
-    for i, line in enumerate(lines):
-        if line.split("=", 1)[0].strip() == name:
-            lines[i] = entry
-            break
-    else:
-        lines.append(entry)
-    env_file.write_text("\n".join(lines) + "\n")
-
-
 def cli() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)  # its request lines include the bot token
     parser = argparse.ArgumentParser(prog="assistant")
-    parser.add_argument("command", choices=["run", "chat", "tools", "google-login"])
+    parser.add_argument("command", choices=["run", "chat", "tools"])
     args = parser.parse_args()
-    if args.command == "google-login":
-        load_dotenv()
-        google_sign_in()
-        return
     settings = load()
     if args.command == "tools":
         asyncio.run(list_tools(settings))

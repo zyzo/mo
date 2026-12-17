@@ -67,25 +67,6 @@ docker compose run --rm assistant uv run --no-sync assistant tools
 
 A server that fails to start is logged and skipped; the assistant runs without its tools.
 
-**Expiring tokens.** A remote server may carry an `oauth` block (`client_id`, `client_secret`, `refresh_token`, optional `token_url`, Google's by default) instead of fixed headers. The assistant then fetches access tokens itself and refreshes them before they expire, or after a 401.
-
-### Gmail and Google Calendar
-
-`mcp.example.json` is set up for Google's own Gmail and Calendar MCP servers. Setup, once:
-
-1. **Create an OAuth client.** In Google Cloud, use the personal quick setup (https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true) or, by hand: enable `gmail.googleapis.com`, `gmailmcp.googleapis.com`, `calendar-json.googleapis.com` and `calendarmcp.googleapis.com`; configure the consent screen with the Gmail (`gmail.readonly`, `gmail.compose`, `gmail.modify`) and Calendar (`calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly`, `calendar.events`) scopes; create a **Web application** client with "Use this client for an AI-powered agent" ticked and `http://localhost:8765/` as an authorized redirect URI.
-2. **Put the client in `.env`:** `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
-3. **Sign in, on your Mac** (it needs a browser):
-
-   ```bash
-   uv run assistant google-login
-   ```
-
-   Open the printed link, sign in, and allow access. The refresh token is written to `.env` as `GOOGLE_OAUTH_REFRESH_TOKEN`.
-4. **Use the config:** `cp mcp.example.json data/mcp.json`, check it with `assistant tools`, and restart.
-
-The refresh token keeps working on a server too; copy `.env` along. If Google revokes it (password change, or the app removed at myaccount.google.com/connections), run `google-login` again.
-
 ## Vault repository
 
 Notes always travel through a private git repository, on your Mac and on a server alike. The assistant works on its own clone in `data/vault`: it commits, pulls and pushes every two minutes, and the Obsidian Git plugin does the same on your devices.

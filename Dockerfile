@@ -5,8 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends git openssh-cli
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --all-extras --no-install-project
+RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
-RUN uv sync --frozen --no-dev --all-extras
+RUN uv sync --frozen --no-dev
 ENV DATA_DIR=/app/data WORKSPACE_DIR=/app/workspace NOTES_DIR=/app/data/vault
 CMD ["uv", "run", "--no-sync", "assistant", "run"]

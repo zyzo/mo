@@ -2,8 +2,6 @@
 
 The file uses the standard `mcpServers` layout, plus two optional sections of our own:
 `approval` (which tools wait for the user's tap) and `watch` (tools polled in plain code).
-A remote server may also carry an `oauth` block (client_id, client_secret, refresh_token,
-optional token_url) for servers whose bearer tokens expire, such as Google's.
 """
 
 from __future__ import annotations
@@ -76,13 +74,6 @@ def to_connection(name: str, spec: dict[str, Any]) -> dict[str, Any]:
         connection = {"transport": transport, "url": spec["url"]}
         if spec.get("headers"):
             connection["headers"] = spec["headers"]
-        if spec.get("oauth"):
-            from .oauth import OAuthError, auth_from_spec
-
-            try:
-                connection["auth"] = auth_from_spec(name, spec["oauth"])
-            except OAuthError as exc:
-                raise McpConfigError(str(exc)) from exc
         return connection
     raise McpConfigError(f'MCP server "{name}" needs either "command" or "url"')
 
